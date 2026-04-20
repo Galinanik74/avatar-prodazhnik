@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Аватар-продажник — Диалог</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Экран как телефон */
+        .screen {
+            max-width: 400px;
+            width: 100%;
+            background: white;
+            border-radius: 44px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        /* Шапка */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #666;
+        }
+        .scenario-name {
+            font-weight: 600;
+            font-size: 16px;
+            color: #333;
+        }
+        .info-btn {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        /* Прогресс-бар */
+        .progress-section {
+            margin-bottom: 25px;
+        }
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 6px;
+        }
+        .progress-bar-bg {
+            background: #E0E0E0;
+            border-radius: 10px;
+            height: 8px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            background: #00C853;
+            width: 0%;
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        /* Блок AI */
+        .ai-message {
+            background: #F5F5F5;
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 25px;
+            display: flex;
+            gap: 12px;
+        }
+        .ai-avatar {
+            width: 48px;
+            height: 48px;
+            background: #667eea;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            flex-shrink: 0;
+        }
+        .ai-text {
+            font-size: 14px;
+            line-height: 1.4;
+            color: #333;
+        }
+
+        /* Кнопка записи */
+        .record-btn {
+            background: #FF5252;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 25px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 18px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            text-align: center;
+            transition: 0.2s;
+        }
+        .record-btn.recording {
+            background: #FF1744;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+        .wave {
+            letter-spacing: 3px;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        /* Текстовый ввод (скрыт по умолчанию) */
+        .text-input-area {
+            display: none;
+            margin-bottom: 12px;
+        }
+        .text-input-area input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            font-size: 14px;
+        }
+        .send-text-btn {
+            background: #2196F3;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 10px;
+            border-radius: 25px;
+            margin-top: 8px;
+            cursor: pointer;
+        }
+        .show-text-link {
+            background: none;
+            border: none;
+            color: #666;
+            font-size: 12px;
+            cursor: pointer;
+            text-align: center;
+            display: block;
+            width: 100%;
+            margin-bottom: 16px;
+        }
+
+        /* Подсказка */
+        .hint {
+            background: #FFF3E0;
+            padding: 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            color: #FF9800;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        /* Кнопка помощи */
+        .help-btn {
+            background: #FFF3E0;
+            color: #FF9800;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* Сообщение для результата */
+        .result-message {
+            text-align: center;
+            font-size: 14px;
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 12px;
+            display: none;
+        }
+        .result-message.success {
+            background: #E8F5E9;
+            color: #00C853;
+            display: block;
+        }
+        .result-message.error {
+            background: #FFEBEE;
+            color: #FF5252;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="screen">
+    <!-- ШАПКА -->
+    <div class="header">
+        <button class="back-btn" onclick="resetDialog()">← Назад</button>
+        <span class="scenario-name" id="scenarioName">Дорого</span>
+        <button class="info-btn" onclick="alert('Тренируйся спокойно. Ошибки — это опыт!')">i</button>
+    </div>
+
+    <!-- ПРОГРЕСС -->
+    <div class="progress-section">
+        <div class="progress-label">
+            <span>Прогресс диалога</span>
+            <span id="stepCounter">1 из 5</span>
+        </div>
+        <div class="progress-bar-bg">
+            <div class="progress-fill" id="progressFill" style="width: 20%;"></div>
+        </div>
+    </div>
+
+    <!-- БЛОК AI -->
+    <div class="ai-message">
+        <div class="ai-avatar">🤖</div>
+        <div class="ai-text" id="aiText">Здравствуйте! Хочу купить, но у вас слишком дорого.</div>
+    </div>
+
+    <!-- КНОПКА ЗАПИСИ -->
+    <button class="record-btn" id="recordBtn" onclick="toggleRecording()">
+        🎙️<br>
+        ГОВОРИТЕ...
+        <div class="wave">▔▔▔▔▔▔▔</div>
+    </button>
+
+    <!-- ССЫЛКА НА ТЕКСТОВЫЙ ВВОД -->
+    <button class="show-text-link" id="showTextBtn" onclick="showTextInput()">⌨️ Текстовый ввод</button>
+
+    <!-- ТЕКСТОВЫЙ ВВОД (скрыт) -->
+    <div class="text-input-area" id="textInputArea">
+        <input type="text" id="textAnswer" placeholder="Напишите свой ответ...">
+        <button class="send-text-btn" onclick="sendTextAnswer()">Отправить</button>
+    </div>
+
+    <!-- ПОДСКАЗКА -->
+    <div class="hint">
+        💡 Нажми и удерживай пробел, чтобы потренироваться
+    </div>
+
+    <!-- КНОПКА ПОМОЩИ -->
+    <button class="help-btn" onclick="showHelp()">
+        🟡 ПОМОЧЬ МНЕ
+    </button>
+
+    <!-- СООБЩЕНИЕ О РЕЗУЛЬТАТЕ -->
+    <div id="resultMessage" class="result-message"></div>
+</div>
+
+<script>
+    // ========== СЦЕНАРИИ ==========
+    const scenarios = {
+        "Дорого": {
+            aiMessages: [
+                "Здравствуйте! Хочу купить, но у вас слишком дорого.",
+                "У конкурента я видел дешевле. Что скажете?",
+                "Всё равно дорого. Может, скидку дадите?",
+                "А что конкретно входит в эту цену?",
+                "Хорошо, я подумаю. Спасибо за консультацию."
+            ],
+            goodKeywords: ["выгода", "качество", "сервис", "условия", "давайте посчитаем", "входит в стоимость", "гарантия", "обслуживание", "надёжность"],
+            badKeywords: ["не знаю", "скидку", "дешевле", "ладно", "ну", "э-э-э", "может быть", "как скажете"]
+        },
+        "Подумаю": {
+            aiMessages: [
+                "Здравствуйте! Мне нужно купить, но я пока не решил.",
+                "Давайте я подумаю и позвоню вам позже.",
+                "А если я сейчас не куплю, что будет?",
+                "Какая у вас гарантия? А вдруг я передумаю?",
+                "Ладно, оставлю заявку. Но без гарантий."
+            ],
+            goodKeywords: ["заявка", "позвоню", "перезвоните мне", "напишите", "удобное время", "свяжитесь со мной"],
+            badKeywords: ["не знаю", "потом", "как-нибудь", "не уверен", "не решил", "без гарантий"]
+        },
+        "Конкурент": {
+            aiMessages: [
+                "Здравствуйте! У вашего конкурента такой же товар дешевле.",
+                "Почему я должен платить больше?",
+                "Чем вы лучше конкурента? Докажите.",
+                "А если конкурент даст скидку?",
+                "Ладно, посмотрю на ваши условия. Но не уверен."
+            ],
+            goodKeywords: ["качество лучше", "сервис выше", "условия выгоднее", "гарантия дольше", "мы надёжнее", "посчитайте выгоду"],
+            badKeywords: ["идите к нему", "не знаю", "дешевле", "ну", "э-э-э", "ладно"]
+        }
+    };
+
+    // Текущее состояние
+    let currentScenario = "Дорого";
+    let currentStep = 0;
+    let totalSteps = 5;
+    let recognition = null;
+    let isRecording = false;
+    let studentScore = 0;
+    let studentAnswers = [];
+
+    // Элементы DOM
+    const aiTextEl = document.getElementById('aiText');
+    const stepCounterEl = document.getElementById('stepCounter');
+    const progressFillEl = document.getElementById('progressFill');
+    const scenarioNameEl = document.getElementById('scenarioName');
+    const recordBtn = document.getElementById('recordBtn');
+    const resultMessageEl = document.getElementById('resultMessage');
+
+    // Инициализация распознавания речи
+    function initSpeechRecognition() {
+        if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+            alert('Ваш браузер не поддерживает распознавание речи. Используйте текстовый ввод.');
+            return null;
+        }
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const recognition = new SpeechRecognition();
+        recognition.lang = 'ru-RU';
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+        return recognition;
+    }
+
+    // Запуск/остановка записи
+    function toggleRecording() {
+        if (isRecording) {
+            stopRecording();
+        } else {
+            startRecording();
+        }
+    }
+
+    function startRecording() {
+        if (!recognition) {
+            recognition = initSpeechRecognition();
+            if (!recognition) return;
+            
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                stopRecording();
+                processAnswer(transcript);
+            };
+            
+            recognition.onerror = (event) => {
+                console.error('Ошибка:', event.error);
+                stopRecording();
+                resultMessageEl.className = 'result-message error';
+                resultMessageEl.innerHTML = '⚠️ Не удалось распознать речь. Попробуйте ещё раз или используйте текстовый ввод.';
+                setTimeout(() => {
+                    resultMessageEl.className = 'result-message';
+                }, 3000);
+            };
+            
+            recognition.onend = () => {
+                stopRecording();
+            };
+        }
+        
+        try {
+            recognition.start();
+            isRecording = true;
+            recordBtn.classList.add('recording');
+            recordBtn.innerHTML = '🔴<br>ЗАПИСЬ...<div class="wave">▔▔▔▔▔▔▔</div>';
+            resultMessageEl.className = 'result-message';
+        } catch (e) {
+            console.error('Ошибка старта:', e);
+        }
+    }
+
+    function stopRecording() {
+        if (recognition) {
+            try {
+                recognition.stop();
+            } catch(e) {}
+        }
+        isRecording = false;
+        recordBtn.classList.remove('recording');
+        recordBtn.innerHTML = '🎙️<br>ГОВОРИТЕ...<div class="wave">▔▔▔▔▔▔▔</div>';
+    }
+
+    // Обработка ответа студента
+    function processAnswer(answer) {
+        const scenario = scenarios[currentScenario];
+        const answerLower = answer.toLowerCase();
+        
+        // Оценка по ключевым словам
+        let score = 0;
+        for (let word of scenario.goodKeywords) {
+            if (answerLower.includes(word.toLowerCase())) {
+                score += 10;
+            }
+        }
+        for (let word of scenario.badKeywords) {
+            if (answerLower.includes(word.toLowerCase())) {
+                score -= 5;
+            }
+        }
+        
+        // Проверка на паузу/молчание (если ответ пустой)
+        if (answer.trim() === "") {
+            score = -10;
+        }
+        
+        // Сохраняем ответ
+        studentAnswers.push({
+            step: currentStep + 1,
+            studentAnswer: answer,
+            score: score,
+            aiMessage: scenario.aiMessages[currentStep]
+        });
+        
+        // Показываем результат
+        if (score >= 5) {
+            resultMessageEl.className = 'result-message success';
+            resultMessageEl.innerHTML = '✅ Хороший ответ! +' + score + ' баллов';
+        } else {
+            resultMessageEl.className = 'result-message error';
+            resultMessageEl.innerHTML = '❌ Можно лучше. ' + (score < 0 ? 'Слова-ошибки.' : 'Попробуй использовать ключевые слова.') + ' Баллов: ' + score;
+        }
+        
+        setTimeout(() => {
+            resultMessageEl.className = 'result-message';
+        }, 2000);
+        
+        // Переход к следующему шагу
+        currentStep++;
+        updateDialog();
+    }
+
+    // Отправка текстового ответа
+    function sendTextAnswer() {
+        const textInput = document.getElementById('textAnswer');
+        const answer = textInput.value.trim();
+        if (answer === "") {
+            alert('Напишите ответ');
+            return;
+        }
+        textInput.value = "";
+        hideTextInput();
+        processAnswer(answer);
+    }
+
+    // Обновление диалога
+    function updateDialog() {
+        const scenario = scenarios[currentScenario];
+        
+        if (currentStep >= totalSteps) {
+            // Диалог завершён
+            finishDialog();
+            return;
+        }
+        
+        // Обновляем текст AI
+        aiTextEl.innerHTML = scenario.aiMessages[currentStep];
+        
+        // Обновляем прогресс
+        stepCounterEl.innerText = (currentStep + 1) + ' из ' + totalSteps;
+        const progressPercent = ((currentStep + 1) / totalSteps) * 100;
+        progressFillEl.style.width = progressPercent + '%';
+    }
+
+    // Завершение диалога
+    function finishDialog() {
+        // Считаем итоговую оценку
+        let totalScore = 0;
+        for (let answer of studentAnswers) {
+            totalScore += answer.score;
+        }
+        // Нормализуем от 0 до 100
+        let finalScore = Math.max(0, Math.min(100, totalScore + 50));
+        
+        // Сохраняем результат в localStorage для отображения на экране 3
+        localStorage.setItem('dialogResult', JSON.stringify({
+            score: finalScore,
+            answers: studentAnswers,
+            scenario: currentScenario,
+            totalSteps: totalSteps
+        }));
+        
+        // Перенаправляем на экран результата
+        window.location.href = 'result.html';
+    }
+
+    // Сброс диалога (кнопка Назад)
+    function resetDialog() {
+        if (confirm('Вернуться к выбору сценария? Весь прогресс потеряется.')) {
+            window.location.href = 'index.html';
+        }
+    }
+
+    // Показать текстовый ввод
+    function showTextInput() {
+        const textArea = document.getElementById('textInputArea');
+        if (textArea.style.display === 'none' || textArea.style.display === '') {
+            textArea.style.display = 'block';
+        } else {
+            textArea.style.display = 'none';
+        }
+    }
+
+    function hideTextInput() {
+        document.getElementById('textInputArea').style.display = 'none';
+    }
+
+    // Помощь
+    function showHelp() {
+        const scenario = scenarios[currentScenario];
+        alert('💡 Совет: Используй слова: ' + scenario.goodKeywords.slice(0, 5).join(', '));
+    }
+
+    // Смена сценария (вызывается из index.html)
+    function setScenario(scenarioName) {
+        if (scenarios[scenarioName]) {
+            currentScenario = scenarioName;
+            scenarioNameEl.innerText = scenarioName;
+            currentStep = 0;
+            studentAnswers = [];
+            aiTextEl.innerHTML = scenarios[scenarioName].aiMessages[0];
+            stepCounterEl.innerText = '1 из ' + totalSteps;
+            progressFillEl.style.width = '20%';
+        }
+    }
+
+    // Инициализация
+    recognition = initSpeechRecognition();
+</script>
+</body>
+</html>

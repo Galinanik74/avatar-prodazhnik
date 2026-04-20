@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Аватар-продажник — Результат</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .screen {
+            max-width: 400px;
+            width: 100%;
+            background: white;
+            border-radius: 44px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            overflow: hidden;
+            padding: 20px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .result-card {
+            background: #E8F5E9;
+            border-radius: 24px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .result-number {
+            font-size: 52px;
+            font-weight: 800;
+            color: #00C853;
+            margin: 8px 0;
+        }
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+        }
+        .timeline {
+            margin-bottom: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .timeline-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 12px;
+        }
+        .badge-green {
+            color: #00C853;
+            font-weight: bold;
+        }
+        .badge-red {
+            color: #FF5252;
+            font-weight: bold;
+        }
+        .ai-assistant {
+            background: #FFF8E1;
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 12px;
+        }
+        .ai-avatar {
+            width: 48px;
+            height: 48px;
+            background: #FF9800;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            flex-shrink: 0;
+        }
+        .assistant-text {
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        .assistant-text strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+        .options-list {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        .options-list li {
+            margin: 5px 0;
+        }
+        .voice-btn {
+            background: #00C853;
+            color: white;
+            border: none;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        .double-buttons {
+            display: flex;
+            gap: 12px;
+        }
+        .btn-primary {
+            background: #2196F3;
+            color: white;
+            border: none;
+            flex: 1;
+            padding: 14px;
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="screen">
+    <div class="header">
+        <span style="font-size: 20px;">🎉</span>
+        <span style="font-weight: 600;">ДИАЛОГ ЗАВЕРШЕН!</span>
+        <button onclick="alert('Результат можно отправить преподавателю')" style="background: none; border: none; font-size: 12px; color: #1a73e8;">Отправить</button>
+    </div>
+
+    <div class="result-card" id="resultCard">
+        <div style="font-size: 14px; color: #666;">ВАШ РЕЗУЛЬТАТ</div>
+        <div class="result-number" id="finalScore">70%</div>
+        <div style="font-size: 13px; color: #00C853;">📈 Уверенность выросла на +15%</div>
+    </div>
+
+    <div class="section-title">Временная шкала диалога:</div>
+    <div class="timeline" id="timeline"></div>
+
+    <div class="ai-assistant">
+        <div class="ai-avatar">🤖</div>
+        <div class="assistant-text">
+            <strong>AI-АССИСТЕНТ</strong>
+            <span id="assistantMessage">"Фраза 'не знаю' — показывает неуверенность. Попробуй вместо этого:"</span>
+            <ul class="options-list" id="optionsList">
+                <li>1. "Давайте посчитаем выгоду"</li>
+                <li>2. "Какая цена была бы комфортной?"</li>
+                <li>3. "Чем конкретно дороже?"</li>
+            </ul>
+            <button class="voice-btn" onclick="speakText()">🎧 ОЗВУЧИТЬ</button>
+        </div>
+    </div>
+
+    <div class="double-buttons">
+        <button class="btn-primary" onclick="restartDialog()">🔄 ПРОЙТИ ЕЩЕ РАЗ</button>
+        <button class="btn-primary" onclick="nextScenario()">🚀 СЛЕДУЮЩИЙ СЦЕНАРИЙ</button>
+    </div>
+</div>
+
+<script>
+    // Загружаем результат из localStorage
+    let dialogData = null;
+    
+    try {
+        const saved = localStorage.getItem('dialogResult');
+        if (saved) {
+            dialogData = JSON.parse(saved);
+        }
+    } catch(e) {}
+    
+    if (dialogData) {
+        document.getElementById('finalScore').innerText = Math.round(dialogData.score) + '%';
+        
+        // Заполняем таймлайн
+        const timeline = document.getElementById('timeline');
+        timeline.innerHTML = '';
+        for (let i = 0; i < dialogData.answers.length; i++) {
+            const ans = dialogData.answers[i];
+            const time = i * 7; // примерное время в секундах
+            const minutes = Math.floor(time / 60);
+            const seconds = time % 60;
+            const timeStr = `[${minutes}:${seconds.toString().padStart(2,'0')}]`;
+            
+            let badge = '';
+            let badgeClass = '';
+            if (ans.score >= 5) {
+                badge = '🟢';
+                badgeClass = 'badge-green';
+            } else {
+                badge = '🔴';
+                badgeClass = 'badge-red';
+            }
+            
+            const item = document.createElement('div');
+            item.className = 'timeline-item';
+            item.innerHTML = `
+                <span>${timeStr} Вы: "${ans.studentAnswer.substring(0, 50)}"</span>
+                <span class="${badgeClass}">${badge}</span>
+            `;
+            timeline.appendChild(item);
+        }
+        
+        // Подсказка AI-ассистента (берём первую ошибку)
+        const firstError = dialogData.answers.find(a => a.score < 5);
+        if (firstError) {
+            const assistantMsg = document.getElementById('assistantMessage');
+            assistantMsg.innerHTML = `"${firstError.studentAnswer}" — показывает неуверенность. Попробуй вместо этого:`;
+        }
+    }
+    
+    function speakText() {
+        const text = document.getElementById('assistantMessage').innerText;
+        if ('speechSynthesis' in window) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ru-RU';
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(utterance);
+        } else {
+            alert('Ваш браузер не поддерживает озвучивание');
+        }
+    }
+    
+    function restartDialog() {
+        window.location.href = 'dialog.html';
+    }
+    
+    function nextScenario() {
+        const scenarios = ['Дорого', 'Подумаю', 'Конкурент'];
+        let current = dialogData ? dialogData.scenario : 'Дорого';
+        let nextIndex = (scenarios.indexOf(current) + 1) % scenarios.length;
+        localStorage.setItem('selectedScenario', scenarios[nextIndex]);
+        window.location.href = 'dialog.html';
+    }
+</script>
+</body>
+</html>

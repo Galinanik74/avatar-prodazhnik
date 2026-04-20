@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Аватар-продажник — Старт</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .screen {
+            max-width: 400px;
+            width: 100%;
+            background: white;
+            border-radius: 44px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            overflow: hidden;
+            padding: 20px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .logo {
+            font-weight: 700;
+            font-size: 18px;
+            color: #1a1a2e;
+        }
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            background: #f0f0f0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #666;
+        }
+        .hero-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 24px;
+            padding: 24px 20px;
+            text-align: center;
+            color: white;
+            margin-bottom: 24px;
+        }
+        .hero-card .emoji-big {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+        .hero-card h3 {
+            font-size: 18px;
+            margin-bottom: 6px;
+        }
+        .hero-card p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+        }
+        .role-list {
+            list-style: none;
+            margin-bottom: 24px;
+        }
+        .role-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .role-list li:before {
+            content: "●";
+            color: #667eea;
+            font-size: 12px;
+        }
+        .btn-primary {
+            background: #00C853;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 16px;
+            border-radius: 16px;
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            text-align: center;
+        }
+        .btn-primary small {
+            display: block;
+            font-size: 11px;
+            font-weight: normal;
+            opacity: 0.85;
+            margin-top: 4px;
+        }
+        .btn-secondary {
+            background: #E8F0FE;
+            color: #1a73e8;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            text-align: center;
+        }
+        .footer-note {
+            font-size: 12px;
+            color: #888;
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 12px;
+            border-top: 1px solid #f0f0f0;
+        }
+        .scenario-selector {
+            margin-bottom: 20px;
+        }
+        .scenario-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .scenario-btn {
+            background: #f0f0f0;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .scenario-btn.active {
+            background: #667eea;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div class="screen">
+    <div class="header">
+        <span class="logo">Аватар-Продажник</span>
+        <div class="icon-btn" onclick="alert('Выбери сценарий и тренируйся спокойно!')">?</div>
+    </div>
+
+    <div class="hero-card">
+        <div class="emoji-big">🎧</div>
+        <h3>Голосовой AI-тренажер</h3>
+        <p>Отработай возражения как в жизни</p>
+    </div>
+
+    <div class="section-title">Примерьте роль:</div>
+    <ul class="role-list">
+        <li>Продавец в магазине техники</li>
+        <li>Менеджер по работе с клиентами</li>
+    </ul>
+
+    <div class="section-title">Выбери сценарий:</div>
+    <div class="scenario-selector">
+        <div class="scenario-buttons">
+            <button class="scenario-btn active" onclick="selectScenario('Дорого', this)">Дорого</button>
+            <button class="scenario-btn" onclick="selectScenario('Подумаю', this)">Я подумаю</button>
+            <button class="scenario-btn" onclick="selectScenario('Конкурент', this)">У конкурента дешевле</button>
+        </div>
+    </div>
+
+    <button class="btn-primary" onclick="startDialog()">
+        🚀 ПОПРОБОВАТЬ БЕЗ РЕГИСТРАЦИИ
+        <small>Демо-диалог: 2 минуты</small>
+    </button>
+
+    <button class="btn-secondary" onclick="alert('Демо-версия. Полная версия с VK ID скоро!')">
+        🔑 ВОЙТИ ЧЕРЕЗ VK ID
+    </button>
+
+    <div class="footer-note">
+        ✅ Безопасная среда. Ошибки — это опыт
+    </div>
+</div>
+
+<script>
+    let selectedScenario = "Дорого";
+    
+    function selectScenario(scenario, btn) {
+        selectedScenario = scenario;
+        // Убираем активный класс со всех кнопок
+        const allBtns = document.querySelectorAll('.scenario-btn');
+        allBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+    
+    function startDialog() {
+        // Сохраняем выбранный сценарий в localStorage
+        localStorage.setItem('selectedScenario', selectedScenario);
+        // Переходим на страницу диалога
+        window.location.href = 'dialog.html';
+    }
+</script>
+</body>
+</html>
